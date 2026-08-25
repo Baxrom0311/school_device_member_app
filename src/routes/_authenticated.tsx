@@ -14,9 +14,10 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { authApi } from '@/lib/auth-api'
 import { getCookie } from '@/lib/cookies'
+import { deviceApi } from '@/lib/device-api'
 import { useAuthStore } from '@/stores/auth-store'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, Navigate, Outlet, redirect } from '@tanstack/react-router'
 import { PushNotificationPrompt } from '@/components/push-notification-prompt'
 import { Bell, Activity, AlertTriangle as AlertTriangleNav, Calendar, Home, Key, LogOut, User, WifiOff } from 'lucide-react'
@@ -192,6 +193,47 @@ function OfflineBanner() {
 	)
 }
 
+function SubscriptionBanner() {
+	const { logout } = useAuthStore()
+	const { data, dataUpdatedAt } = useQuery({
+		queryKey: ['my-devices', 'subscription'],
+		queryFn: deviceApi.getMyDevices,
+		refetchInterval: 60_000,
+		staleTime: 30_000,
+	})
+
+	const device = data?.results?.[0]
+
+	useEffect(() => {
+		if (!device || device.subscription_is_active) return
+		toast.error("Obuna muddati tugagan. To'lovdan keyin qayta kiring.")
+		logout()
+	}, [device, logout])
+
+	if (!device || !device.subscription_expires_at) return null
+
+	const expiresAt = new Date(device.subscription_expires_at)
+	const graceUntil = device.subscription_grace_until ? new Date(device.subscription_grace_until) : expiresAt
+	const now = dataUpdatedAt || 0
+	const daysLeft = Math.ceil((expiresAt.getTime() - now) / (24 * 60 * 60 * 1000))
+	const inGrace = now > expiresAt.getTime() && now <= graceUntil.getTime()
+	const shouldWarn = inGrace || daysLeft <= 7
+
+	if (!shouldWarn) return null
+
+	return (
+		<div
+			role='alert'
+			aria-live='polite'
+			className='bg-amber-500 px-4 py-2 text-center text-sm font-medium text-amber-950'
+		>
+			{inGrace
+				? `Obuna muddati tugagan. Grace muddati ${graceUntil.toLocaleDateString()} gacha. To'lovni amalga oshiring.`
+				: `Obuna tugashiga ${Math.max(daysLeft, 0)} kun qoldi. To'lovni eslatib qo'yamiz.`}
+		</div>
+	)
+}
+
 function AuthenticatedLayout() {
 	const { isAuthenticated, user, fetchUser, isLoading, checkAuth } =
 		useAuthStore()
@@ -222,6 +264,7 @@ function AuthenticatedLayout() {
 		<div className='min-h-screen bg-background'>
 			<NavigationProgress />
 			<OfflineBanner />
+			<SubscriptionBanner />
 			<PushNotificationPrompt />
 			<header className='border-b bg-card'>
 				<div className='container mx-auto px-4 h-16 flex items-center justify-between'>

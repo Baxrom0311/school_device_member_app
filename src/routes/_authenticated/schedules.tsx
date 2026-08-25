@@ -88,7 +88,7 @@ function SchedulesPage() {
 	} = useScheduleEditor({ deviceId: device?.id ?? '', schedule })
 
 	const { user } = useAuthStore()
-	const canEdit = user?.role === 'ADMIN' || user?.role === 'SCHOOL_ADMIN'
+	const canEdit = !!user
 
 	const isLoading = isLoadingDevices || isLoadingSchedule
 

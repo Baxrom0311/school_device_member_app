@@ -109,7 +109,7 @@ function DeviceDashboard({ device }: { device: Device }) {
 	const [ringConfirmOpen, setRingConfirmOpen] = useState(false)
 	const [emergencyConfirmOpen, setEmergencyConfirmOpen] = useState(false)
 	const { user } = useAuthStore()
-	const canTriggerEmergency = user?.role === 'ADMIN' || user?.role === 'SCHOOL_ADMIN'
+	const canTriggerEmergency = !!user
 
 	const onAlert = useCallback(() => {
 		queryClient.invalidateQueries({ queryKey: ['alerts'] })

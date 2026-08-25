@@ -18,6 +18,10 @@ export interface Device {
 	schedule_stale: boolean
 	registration_status: RegistrationStatus
 	registered_at: string | null
+	subscription_status: 'active' | 'past_due' | 'expired' | 'cancelled'
+	subscription_expires_at: string | null
+	subscription_grace_until: string | null
+	subscription_is_active: boolean
 	last_seen: string | null
 	rssi: number | null
 	uptime_sec: number | null

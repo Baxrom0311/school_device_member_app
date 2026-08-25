@@ -47,7 +47,7 @@ function getAlertDescription(alert: DeviceAlert): string | null {
 function AlertsPage() {
   const queryClient = useQueryClient()
   const { user } = useAuthStore()
-  const canResolve = user?.role === 'ADMIN' || user?.role === 'SCHOOL_ADMIN'
+  const canResolve = !!user
 
   // The WS callback receives the alert payload, but here we only care about
   // signalling React Query to refetch; the data is hydrated server-side.

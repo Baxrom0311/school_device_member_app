@@ -59,7 +59,7 @@ interface ScheduleCardProps {
 export function ScheduleCard({ device }: ScheduleCardProps) {
 	const queryClient = useQueryClient()
 	const { user } = useAuthStore()
-	const canEdit = user?.role === 'ADMIN' || user?.role === 'SCHOOL_ADMIN'
+	const canEdit = !!user && (user?.role === 'ADMIN' || user?.role === 'SCHOOL_ADMIN' || user?.role === 'USER')
 
 	const {
 		data: schedule,
